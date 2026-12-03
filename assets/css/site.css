@@ -282,3 +282,17 @@ address{font-style:normal;margin-bottom:.6rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.barra-topo,.cabecalho,.rodape,.zap-flutuante,.compartilhar{display:none}}
+
+/* Página de produto: galeria, descrição, vídeos e manuais vindos da loja */
+.produto-miniaturas{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin-top:1rem}
+.produto-miniaturas button{width:58px;height:58px;padding:3px;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer}
+.produto-miniaturas button[aria-current]{border-color:var(--verde)}
+.produto-miniaturas img{width:100%;height:100%;object-fit:contain}
+.produto-detalhes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:2.5rem;align-items:start}
+.produto-detalhes .produto-descricao{padding:0}
+.produto-descricao h2:first-child{margin-top:0}
+.produto-descricao ul{padding-left:1.2rem}
+.produto-extras h3{margin:0 0 .8rem;color:var(--verde-escuro)}
+.produto-extras figure{margin:0 0 1.4rem}
+.produto-manuais{display:grid;gap:.6rem}
+@media (max-width:860px){.produto-detalhes{grid-template-columns:1fr}}

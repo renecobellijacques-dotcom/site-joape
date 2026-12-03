@@ -661,6 +661,7 @@ function painel_loja_decidir(): never
             if ($r['aplicadas']) flash('ok', $r['aplicadas'] . ' mudança(s) aprovada(s). O site já está atualizado.');
             foreach ($r['conflitos'] as $c) flash('erro', $c);
             foreach ($r['puladas'] as $c) flash('aviso', $c);
+            if ($r['conteudos'] && pode('sistema.importar')) flash('aviso', 'As fotos aprovadas ainda são carregadas da loja. Para guardar uma cópia neste servidor, use Importar › Copiar imagens.');
         } elseif ($acao === 'ignorar' || $acao === 'ignorar_sempre') {
             $n = loja_ignorar($ids, (int)$u['id'], $acao === 'ignorar_sempre');
             flash('ok', $n . ' mudança(s) ignorada(s). O site não foi alterado.');

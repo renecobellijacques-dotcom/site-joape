@@ -124,7 +124,17 @@ $statusVer = ['concluida' => 'Concluída', 'andamento' => 'Em andamento', 'cance
               <?php if ($podeAplicar): ?><td class="col-check"><input type="checkbox" name="ids[]" value="<?= (int)$m['id'] ?>" aria-label="Selecionar"></td><?php endif; ?>
               <td><span class="selo <?= $info ? 'selo-rascunho' : 'selo-revisao' ?>"><?= e(LOJA_TIPOS[$m['tipo']] ?? $m['tipo']) ?></span>
                   <?= e($m['titulo']) ?><?php if ($info): ?><small class="nota">Só informa — ao aprovar, fica marcada como vista.</small><?php endif; ?></td>
-              <?php if ($m['tipo'] === 'imagens'): ?>
+              <?php if ($m['tipo'] === 'conteudo'): $sens = termos_sensiveis_em((string)$depois['descricao']); ?>
+                <td colspan="2" class="loja-conteudo">
+                  <ul class="loja-resumo"><?php foreach (loja_resumo_conteudo($antes, $depois) as $linha): ?><li><?= e($linha) ?></li><?php endforeach; ?></ul>
+                  <?php if ($sens): ?><p class="loja-alerta">⚠ A descrição da loja cita termos de saúde/eficiência que pedem conferência: <strong><?= e(implode(', ', $sens)) ?></strong>.</p><?php endif; ?>
+                  <details><summary>Ver o que vai para o site</summary>
+                    <?php if ($depois['imagens']): ?><div class="loja-fotos"><?php foreach ($depois['imagens'] as $img): ?><a href="<?= e($img) ?>" target="_blank" rel="noopener"><img src="<?= e($img) ?>" alt="" loading="lazy" width="56" height="56"></a><?php endforeach; ?></div><?php endif; ?>
+                    <?php if ($depois['videos']): ?><div class="loja-fotos"><?php foreach ($depois['videos'] as $vd): ?><a href="<?= e(loja_link_video($vd)) ?>" target="_blank" rel="noopener" class="loja-video" title="Abrir o vídeo"><?php if ($mv = loja_miniatura_video($vd)): ?><img src="<?= e($mv) ?>" alt="" loading="lazy" width="100" height="56"><?php endif; ?><span>▶</span></a><?php endforeach; ?></div><?php endif; ?>
+                    <?php if ($depois['manuais']): ?><p><?php foreach ($depois['manuais'] as $mn): ?><a href="<?= e($mn['url']) ?>" target="_blank" rel="noopener">📄 <?= e($mn['titulo']) ?></a> <?php endforeach; ?></p><?php endif; ?>
+                    <?php if ($depois['descricao'] !== ''): ?><div class="loja-descricao"><?= renderizar_conteudo(sanitizar_html($depois['descricao'])) ?></div><?php endif; ?>
+                  </details></td>
+              <?php elseif ($m['tipo'] === 'imagens'): ?>
                 <td><?= e(loja_valor_legivel('imagens', $antes)) ?></td>
                 <td><div class="loja-fotos"><?php foreach (array_slice((array)$depois, 0, 6) as $img): ?><img src="<?= e($img) ?>" alt="" loading="lazy" width="56" height="56"><?php endforeach; ?></div></td>
               <?php elseif ($longo): ?>
@@ -162,7 +172,7 @@ $statusVer = ['concluida' => 'Concluída', 'andamento' => 'Em andamento', 'cance
     <tbody><?php foreach ($historico as $h): ?>
       <tr><td><?= e(data_br((string)$h['decidido_em'], true)) ?></td>
           <td><?= e(LOJA_TIPOS[$h['tipo']] ?? $h['tipo']) ?> · <?= e($h['titulo']) ?>
-            <?php if (!in_array($h['tipo'], array_merge(LOJA_INFORMATIVAS, ['novo_produto']), true)): ?><small class="nota"><?= e(loja_valor_legivel($h['tipo'], json_decode((string)$h['antes'], true))) ?> → <?= e(loja_valor_legivel($h['tipo'], json_decode((string)$h['depois'], true))) ?></small><?php endif; ?></td>
+            <?php if (!in_array($h['tipo'], array_merge(LOJA_INFORMATIVAS, ['novo_produto', 'conteudo']), true)): ?><small class="nota"><?= e(loja_valor_legivel($h['tipo'], json_decode((string)$h['antes'], true))) ?> → <?= e(loja_valor_legivel($h['tipo'], json_decode((string)$h['depois'], true))) ?></small><?php endif; ?></td>
           <td><span class="selo <?= $h['status'] === 'aplicada' ? 'selo-publicada' : 'selo-arquivada' ?>"><?= $h['status'] === 'aplicada' ? 'Aprovada' : 'Ignorada' ?></span> <small><?= e((string)$h['nota']) ?></small></td>
           <td><?= e($h['quem'] ?? '—') ?></td></tr>
     <?php endforeach; ?></tbody>

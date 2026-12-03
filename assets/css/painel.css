@@ -232,6 +232,14 @@ dialog.seletor::backdrop{background:rgba(15,35,31,.55)}
 
 
 /* Loja virtual */
+.loja-resumo{margin:0 0 .3rem;padding-left:1.1rem}
+.loja-alerta{background:#fff4e5;border-left:3px solid #d98a1c;padding:.35rem .6rem;border-radius:4px;margin:.3rem 0}
+.loja-video{position:relative;display:inline-block}
+.loja-video img{width:100px!important;height:56px!important}
+.loja-video span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.3rem;text-shadow:0 0 6px #000}
+.loja-descricao{max-height:340px;overflow:auto;border:1px solid var(--borda);border-radius:6px;padding:.4rem .8rem;margin-top:.5rem;background:#fff;font-size:.9rem}
+.loja-descricao img{max-width:100%;height:auto}
+.loja-descricao .video-16x9{max-width:360px}
 .loja-grupo{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--verde-profundo)}
 .loja-tabela td{vertical-align:top}
 .loja-tabela .col-check{width:2rem}

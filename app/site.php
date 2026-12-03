@@ -26,7 +26,13 @@ function upl(string $nome): string
 /** Troca endereços antigos (https://www.joape.com.br/wp-content/uploads/x.jpg) pela cópia local, se houver. */
 function upl_url(string $url): string
 {
-    return str_starts_with($url, UPL) ? upl(substr($url, strlen(UPL))) : $url;
+    if (str_starts_with($url, UPL)) return upl(substr($url, strlen(UPL)));
+    // fotos da loja (Tray): usa a cópia local feita em Painel › Importar › Copiar imagens, se houver
+    if (str_starts_with($url, LOJA_IMG)) {
+        $nome = basename(substr($url, strlen(LOJA_IMG)));
+        if (is_file(RAIZ . '/uploads/originais/loja/' . $nome)) return url('uploads/originais/loja/' . $nome);
+    }
+    return $url;
 }
 
 function empresa(): array

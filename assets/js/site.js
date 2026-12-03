@@ -85,6 +85,7 @@
         if (v.cores.some(function (c) { return c.cor === anterior; })) selC.value = anterior;
         $("#pv-cor-box").hidden = !v.cores.length;
         $("#produto-foto").src = v.imagem;
+        marcarMiniatura(v.imagem);
       }
       var cor = v.cores.filter(function (c) { return c.cor === selC.value; })[0];
       var pu = cor ? cor.preco : v.preco;
@@ -130,5 +131,15 @@
     b.addEventListener("click", function () {
       navigator.clipboard && navigator.clipboard.writeText(b.dataset.url).then(function () { b.textContent = "Link copiado!"; });
     });
+  });
+
+  /* Galeria do produto: miniaturas trocam a foto principal */
+  function marcarMiniatura(src) {
+    document.querySelectorAll(".produto-miniaturas button").forEach(function (b) {
+      if (b.dataset.foto === src) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+  }
+  document.querySelectorAll(".produto-miniaturas button").forEach(function (b) {
+    b.addEventListener("click", function () { var f = document.getElementById("produto-foto"); if (f) f.src = b.dataset.foto; marcarMiniatura(b.dataset.foto); });
   });
 })();

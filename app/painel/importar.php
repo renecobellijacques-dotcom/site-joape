@@ -14,9 +14,10 @@
 </section>
 
 <section class="bloco form-estreito">
-  <h2>Copiar as imagens do site antigo para este servidor</h2>
-  <p>Banners, fotos de produtos, logos, PDFs de materiais e capas dos cases ainda são carregados de <code>joape.com.br/wp-content/uploads</code>.
-     Rode esta cópia <strong>antes de desligar o WordPress</strong> — depois dela, o site novo não depende mais do servidor antigo.</p>
+  <h2>Copiar as imagens para este servidor</h2>
+  <p>Banners, fotos de produtos, logos, PDFs de materiais e capas dos cases ainda são carregados de <code>joape.com.br/wp-content/uploads</code>,
+     e as fotos trazidas da loja virtual (Painel › Loja virtual) vêm de <code>images.tcdn.com.br</code>.
+     Rode esta cópia <strong>antes de desligar o WordPress</strong> e de novo depois de aprovar fotos novas da loja — assim o site não depende dos servidores de fora.</p>
   <p>Arquivos copiados: <strong id="orig-copiados"><?= (int)($originais['total'] - count($originais['faltam'])) ?></strong> de <strong><?= (int)$originais['total'] ?></strong> ·
      Capas ainda externas: <strong id="orig-externas"><?= (int)$originais['externas'] ?></strong></p>
   <button type="button" class="botao botao-cheio" id="orig-iniciar"<?= !$originais['faltam'] && !$originais['externas'] ? ' disabled' : '' ?>>Copiar imagens</button>

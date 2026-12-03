@@ -4,8 +4,21 @@ $cat = catalogo();
 $catNome = array_column($cat['categorias'], 'nome', 'id')[$p['categoria']] ?? 'Produtos';
 cabecalho_pagina($p['nome'], '', ['Produtos' => 'produtos']);
 $variantes = $p['variantes'];
+// Conteúdo trazido da loja (aprovado no painel): fotos de todas as versões, descrição, vídeos e manuais
+$comConteudo = array_values(array_filter($variantes, fn($v) => !empty($v['conteudo'])));
+usort($comConteudo, fn($a, $b) => (int)(($b['disponivel'] ?? true) !== false) - (int)(($a['disponivel'] ?? true) !== false));
+$principal = $comConteudo[0]['conteudo'] ?? null;
+$fotos = []; $videos = []; $manuais = [];
+foreach ($comConteudo as $v) {
+    foreach ($v['conteudo']['imagens'] ?? [] as $f) $fotos[$f] = true;
+    foreach ($v['conteudo']['videos'] ?? [] as $vd) $videos[$vd['provedor'] . ':' . $vd['id']] = $vd;
+    foreach ($v['conteudo']['manuais'] ?? [] as $mn) $manuais[$mn['url']] = $mn;
+}
+$fotos = array_keys($fotos) ?: [$p['imagem']];
+$descricaoLoja = '';
+foreach ($comConteudo as $v) if (!empty($v['conteudo']['descricao'])) { $descricaoLoja = $v['conteudo']['descricao']; break; }
 $dadosJs = array_map(fn($v) => [
-    'nome' => $v['nome'], 'preco' => $v['preco'], 'disponivel' => $v['disponivel'] ?? true, 'imagem' => $v['imagem'] ?? $p['imagem'],
+    'nome' => $v['nome'], 'preco' => $v['preco'], 'disponivel' => $v['disponivel'] ?? true, 'imagem' => $v['conteudo']['imagens'][0] ?? $v['imagem'] ?? $fotos[0],
     'url' => $cat['loja'] . $v['url'], 'cores' => cores_variante($v), 'temCores' => !empty($v['cores']), 'idProd' => $v['idProd'] ?? null,
     'agua' => $v['agua'] ?? null, 'litros' => $v['litros'] ?? null,
 ], $variantes);
@@ -13,7 +26,12 @@ $dadosJs = array_map(fn($v) => [
 <section class="secao">
   <div class="container produto">
     <div class="produto-galeria">
-      <img id="produto-foto" src="<?= e($p['imagem']) ?>" alt="<?= e($p['nome']) ?>">
+      <img id="produto-foto" src="<?= e($fotos[0]) ?>" alt="<?= e($p['nome']) ?>">
+      <?php if (count($fotos) > 1): ?>
+        <div class="produto-miniaturas" aria-label="Fotos do produto">
+          <?php foreach ($fotos as $i => $f): ?><button type="button" data-foto="<?= e($f) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?> aria-label="Foto <?= $i + 1 ?>"><img src="<?= e($f) ?>" alt="" loading="lazy"></button><?php endforeach; ?>
+        </div>
+      <?php endif; ?>
     </div>
     <div class="produto-info">
       <p class="sobretitulo"><?= e($catNome) ?><?= !empty($p['linha']) ? ' · Linha ' . e($p['linha']) : '' ?></p>
@@ -58,6 +76,26 @@ $dadosJs = array_map(fn($v) => [
     </div>
   </div>
 </section>
+
+<?php if ($descricaoLoja !== '' || $videos || $manuais): ?>
+<section class="secao secao-clara" id="sobre-produto">
+  <div class="container produto-detalhes">
+    <?php if ($descricaoLoja !== ''): ?>
+      <div class="produto-descricao artigo-corpo"><h2>Sobre o <?= e($p['nome']) ?></h2><?= renderizar_conteudo(sanitizar_html($descricaoLoja)) ?></div>
+    <?php endif; ?>
+    <?php if ($videos || $manuais): ?>
+      <aside class="produto-extras">
+        <?php if ($videos): ?><h3>Vídeo<?= count($videos) > 1 ? 's' : '' ?></h3>
+          <?php foreach ($videos as $vd) echo renderizar_conteudo('<figure class="midia-embed" data-provedor="' . e($vd['provedor']) . '" data-id="' . e($vd['id']) . '"></figure>'); ?>
+        <?php endif; ?>
+        <?php if ($manuais): ?><h3>Manuais e documentos</h3>
+          <div class="produto-manuais"><?php foreach ($manuais as $mn): ?><a class="material" href="<?= e($mn['url']) ?>" target="_blank" rel="noopener"><span>PDF</span><?= e($mn['titulo']) ?></a><?php endforeach; ?></div>
+        <?php endif; ?>
+      </aside>
+    <?php endif; ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <?php
 // Notícias que citam este produto

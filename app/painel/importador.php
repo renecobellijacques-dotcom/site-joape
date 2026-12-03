@@ -173,6 +173,9 @@ function lista_originais(): array
         foreach ($m[1] as $n) $nomes[$n] = true;
     }
     foreach (materiais() as $mt) if (preg_match('~/([\w.\-]+\.pdf)$~', $mt['url'], $m)) $nomes[$m[1]] = true;
+    // Fotos dos produtos trazidas da loja virtual (aprovadas na Sincronização) → uploads/originais/loja/
+    preg_match_all('~' . preg_quote(LOJA_IMG, '~') . '([\w.\-]+\.(?:jpe?g|png|webp|gif))~i', (string)json_encode(catalogo_bruto(), JSON_UNESCAPED_SLASHES), $m);
+    foreach ($m[1] as $n) $nomes['loja/' . $n] = true;
     return array_keys($nomes);
 }
 
@@ -200,13 +203,16 @@ function copiar_originais_lote(?int $uid, bool $reiniciar = false): array
     $fila = array_values(array_filter(situacao_originais()['faltam'], fn($n) => empty($falhas[$n])));
     foreach (array_slice($fila, 0, 8) as $nome) {
         try {
-            [$cod, $corpo] = http_baixar(UPL . rawurlencode($nome), 60);
+            $daLoja = str_starts_with($nome, 'loja/');
+            [$cod, $corpo] = http_baixar($daLoja ? LOJA_IMG . rawurlencode(substr($nome, 5)) : UPL . rawurlencode($nome), 60);
             if ($cod !== 200 || $corpo === '') throw new RuntimeException("servidor respondeu $cod");
             $tmp = RAIZ . '/armazenamento/tmp/' . nome_aleatorio();
             file_put_contents($tmp, $corpo);
             $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
             if (!isset(TIPOS_IMAGEM[$mime]) && $mime !== 'application/pdf') { @unlink($tmp); throw new RuntimeException("tipo inesperado ($mime)"); }
-            rename($tmp, "$dir/" . basename($nome));
+            $destino = $daLoja ? "$dir/loja" : $dir;
+            if (!is_dir($destino)) mkdir($destino, 0775, true);
+            rename($tmp, "$destino/" . basename($nome));
             $log[] = ['tipo' => 'ok', 'msg' => "Copiado: $nome"];
         } catch (Throwable $e) {
             $falhas[$nome] = $e->getMessage();
