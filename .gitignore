@@ -1,0 +1,18 @@
+# Configuração do servidor (tem senha do banco): nunca vai para o GitHub
+config.php
+
+# Dados gerados pelo site em funcionamento (banco, cadastro editado no painel, temporários)
+armazenamento/*
+!armazenamento/.htaccess
+!armazenamento/tmp/
+armazenamento/tmp/*
+!armazenamento/tmp/.gitkeep
+*.sqlite
+
+# Imagens e vídeos enviados pelo painel (ficam só no servidor; faça backup lá)
+uploads/*
+!uploads/.htaccess
+
+# Sistema
+.DS_Store
+Thumbs.db

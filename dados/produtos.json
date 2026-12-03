@@ -1,0 +1,720 @@
+{
+ "_leia": "Cadastro único de produtos: alimenta o catálogo do site e a calculadora. Atualizado pela Sincronização com a loja (Painel) — a cópia em uso fica em armazenamento/produtos.json.",
+ "loja": "https://www.lojajoape.com.br/",
+ "lojaCodigo": "mzp8ujvr",
+ "coresBase": [
+  "Cinza",
+  "Preto"
+ ],
+ "descontoVista": 0.05,
+ "parcelas": 10,
+ "dataPrecos": "02/12/2026",
+ "whatsapp": "5551992214082",
+ "categorias": [
+  {
+   "id": "climatizadores",
+   "nome": "Climatizadores Evaporativos"
+  },
+  {
+   "id": "ventiladores",
+   "nome": "Ventiladores Industriais"
+  },
+  {
+   "id": "exaustores",
+   "nome": "Exaustores"
+  },
+  {
+   "id": "pulverizadores",
+   "nome": "Pulverizadores"
+  },
+  {
+   "id": "flv",
+   "nome": "Umidificador FLV"
+  }
+ ],
+ "modelos": [
+  {
+   "id": "bob",
+   "nome": "Joape BOB",
+   "linha": "Residencial",
+   "vazao": 600,
+   "area": 20,
+   "alcance": 4,
+   "ruido": 60,
+   "potencia": 132,
+   "potenciaEstimada": false,
+   "variantes": [
+    {
+     "nome": "BOB — reservatório 7 L (portátil)",
+     "agua": "reservatorio",
+     "litros": 7,
+     "preco": 1499,
+     "disponivel": false,
+     "idProd": 5,
+     "url": "climatizador-joape-bob",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/BOB-Branco-01-480x480.jpg"
+    },
+    {
+     "nome": "BOB RH — rede hidráulica",
+     "agua": "rede",
+     "preco": 1699,
+     "disponivel": false,
+     "idProd": 7,
+     "url": "climatizador-joape-bob-hr",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/BOB-RH-Branco-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-bob",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/BOB-Branco-01-480x480.jpg",
+   "descricao": "Compacto, portátil e silencioso. Ideal para quartos, salas, escritórios, varandas e recepções.",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "bobsuper",
+   "nome": "Joape BOB Super",
+   "linha": "Residencial",
+   "vazao": 1700,
+   "area": 30,
+   "alcance": 6,
+   "ruido": 65,
+   "potencia": 148,
+   "potenciaEstimada": false,
+   "variantes": [
+    {
+     "nome": "BOB Super — reservatório 7 L (portátil)",
+     "agua": "reservatorio",
+     "litros": 7,
+     "preco": 1899,
+     "disponivel": false,
+     "idProd": 3,
+     "url": "climatizador-joape-bob-super",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/BOB-Alca-Preto-01-480x480.jpg"
+    },
+    {
+     "nome": "BOB Super RH — rede hidráulica",
+     "agua": "rede",
+     "preco": 1999,
+     "disponivel": false,
+     "idProd": 1,
+     "url": "climatizador-joape-bob-super-hr",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/BOB-RH-Preto-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-bob-super",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/BOB-Alca-Preto-01-480x480.jpg",
+   "descricao": "A versão mais potente do BOB: 1.700 m³/h e 6 m de alcance para ambientes de até 30 m².",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "cassino",
+   "nome": "Joape Cassino",
+   "linha": "Comercial",
+   "vazao": 2760,
+   "area": 50,
+   "alcance": 10,
+   "ruido": 66,
+   "potencia": 160,
+   "potenciaEstimada": false,
+   "variantes": [
+    {
+     "nome": "Cassino — rede hidráulica",
+     "agua": "rede",
+     "preco": 2799,
+     "idProd": 9,
+     "acrescimo": 100,
+     "url": "climatizador-joape-cassino",
+     "cores": "Cinza:63 Preto:67 Amarelo:57 Azul:59 Branco:61 Laranja:65 Verde:69 Vermelho:71",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Suporte-Branco-01-480x480.jpg"
+    },
+    {
+     "nome": "Cassino com pedestal 70 L",
+     "agua": "reservatorio",
+     "litros": 70,
+     "preco": 3799,
+     "idProd": 151,
+     "url": "linha-comercial/climatizador-joape-cassino-pedestal-70-litros",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Pedestal-Azul-01-480x480.jpg"
+    },
+    {
+     "nome": "Cassino com pedestal 80 L",
+     "agua": "reservatorio",
+     "litros": 80,
+     "preco": 4299,
+     "idProd": 11,
+     "acrescimo": 200,
+     "url": "climatizador-joape-cassino-pedestal-80",
+     "cores": "Cinza:95 Preto:99 Amarelo:89 Azul:91 Branco:93 Verde:101 Vermelho:103",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Pedestal-Azul-01-480x480.jpg"
+    },
+    {
+     "nome": "Cassino com pedestal 100 L",
+     "agua": "reservatorio",
+     "litros": 100,
+     "preco": 4299,
+     "idProd": 13,
+     "acrescimo": 200,
+     "url": "climatizador-joape-cassino-pedestal-100",
+     "cores": "Cinza:129 Preto:131 Amarelo:123 Azul:125 Branco:127 Laranja:105 Verde:133 Vermelho:135",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Pedestal-Azul-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-cassino",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Suporte-Branco-01-480x480.jpg",
+   "descricao": "O mais silencioso da linha comercial. Para lojas, cozinhas, bares, cafeterias e ambientes de até 50 m².",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "jurere",
+   "nome": "Joape Jurerê",
+   "linha": "Industrial",
+   "vazao": 5780,
+   "area": 100,
+   "alcance": 15,
+   "ruido": 71,
+   "potencia": 410,
+   "potenciaEstimada": false,
+   "variantes": [
+    {
+     "nome": "Jurerê — rede hidráulica",
+     "agua": "rede",
+     "preco": 2999,
+     "idProd": 33,
+     "acrescimo": 100,
+     "url": "climatizador-joape-jurere",
+     "cores": "Cinza:395 Preto:399 Amarelo:389 Azul:391 Branco:393 Laranja:397 Verde:401 Vermelho:403",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Suporte-Cinza-01-480x480.jpg"
+    },
+    {
+     "nome": "Jurerê com pedestal 80 L",
+     "agua": "reservatorio",
+     "litros": 80,
+     "preco": 4799,
+     "idProd": 35,
+     "acrescimo": 200,
+     "url": "climatizador-joape-jurere-pedestal-80",
+     "cores": "Cinza:427 Preto:429 Amarelo:421 Azul:423 Branco:425 Verde:431 Vermelho:433",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Pedestal-Marrom-01-480x480.jpg"
+    },
+    {
+     "nome": "Jurerê com pedestal 100 L",
+     "agua": "reservatorio",
+     "litros": 100,
+     "preco": 4799,
+     "idProd": 37,
+     "acrescimo": 200,
+     "url": "climatizador-joape-jurere-pedestal-100",
+     "cores": "Cinza:457 Preto:459 Amarelo:451 Azul:453 Branco:455 Laranja:465 Verde:461 Vermelho:463",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Pedestal-Marrom-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-jurere",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Menor-Suporte-Cinza-01-480x480.jpg",
+   "descricao": "Robusto e econômico para oficinas, fábricas, cultivo e áreas de até 100 m².",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "copacabana",
+   "nome": "Joape Copacabana",
+   "linha": "Comercial",
+   "vazao": 10000,
+   "area": 100,
+   "alcance": 18,
+   "ruido": 65,
+   "potencia": 200,
+   "potenciaEstimada": false,
+   "variantes": [
+    {
+     "nome": "Copacabana — rede hidráulica",
+     "agua": "rede",
+     "preco": 4199,
+     "idProd": 15,
+     "acrescimo": 100,
+     "url": "climatizador-joape-copacabana",
+     "cores": "Cinza:159 Preto:161 Amarelo:153 Azul:155 Branco:157 Verde:163 Vermelho:165",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Copacabana-Suporte-Cinza-01-1-480x480.jpg"
+    },
+    {
+     "nome": "Copacabana com pedestal 70 L (cinza)",
+     "agua": "reservatorio",
+     "litros": 70,
+     "preco": 5299,
+     "idProd": 149,
+     "url": "linha-comercial/climatizador-joape-copacabana-pedestal-70-litros-cinza",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Copacabana-Pedestal-Cinza-01-480x480.jpg"
+    },
+    {
+     "nome": "Copacabana com pedestal 80 L",
+     "agua": "reservatorio",
+     "litros": 80,
+     "preco": 5799,
+     "idProd": 17,
+     "acrescimo": 200,
+     "url": "climatizador-joape-copacabana-pedestal-80",
+     "cores": "Cinza:189 Preto:193 Amarelo:183 Azul:185 Branco:187 Laranja:191 Verde:195 Vermelho:197",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Copacabana-Pedestal-Cinza-01-480x480.jpg"
+    },
+    {
+     "nome": "Copacabana com pedestal 100 L",
+     "agua": "reservatorio",
+     "litros": 100,
+     "preco": 5799,
+     "idProd": 19,
+     "acrescimo": 200,
+     "url": "climatizador-joape-copacabana-pedestal-100",
+     "cores": "Cinza:221 Preto:225 Amarelo:215 Azul:217 Branco:219 Laranja:223 Verde:227 Vermelho:229",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Copacabana-Pedestal-Cinza-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-copacabana",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Copacabana-Suporte-Cinza-01-1-480x480.jpg",
+   "descricao": "O mais vendido: 10.000 m³/h, 18 m de alcance e baixo ruído para comércios e ambientes de até 100 m².",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "guaruja",
+   "nome": "Joape Guarujá",
+   "linha": "Industrial",
+   "vazao": 12000,
+   "area": 150,
+   "alcance": 20,
+   "ruido": 67,
+   "potencia": 393,
+   "potenciaEstimada": true,
+   "variantes": [
+    {
+     "nome": "Guarujá — rede hidráulica",
+     "agua": "rede",
+     "preco": 4199,
+     "idProd": 21,
+     "acrescimo": 100,
+     "url": "climatizador-joape-guaruja",
+     "cores": "Cinza:253 Preto:257 Amarelo:247 Azul:249 Branco:251 Laranja:255 Verde:259 Vermelho:261",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Guaruja-Suporte-Amarelo-01-480x480.jpg"
+    },
+    {
+     "nome": "Guarujá inclinado — rede hidráulica",
+     "agua": "rede",
+     "preco": 5299,
+     "idProd": 145,
+     "url": "climatizador-evaporativo/linha-industrial/climatizador-joape-guaruja-inclinado",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Guaruja-Inclinado-Cinza-02-480x480.jpg"
+    },
+    {
+     "nome": "Guarujá com pedestal 80 L",
+     "agua": "reservatorio",
+     "litros": 80,
+     "preco": 5799,
+     "idProd": 23,
+     "acrescimo": 200,
+     "url": "climatizador-joape-guaruja-pedestal-80",
+     "cores": "Cinza:285 Preto:289 Amarelo:279 Azul:281 Branco:283 Laranja:287 Verde:291 Vermelho:293",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Guaruja-Pedestal-Laranja-01-480x480.jpg"
+    },
+    {
+     "nome": "Guarujá com pedestal 100 L",
+     "agua": "reservatorio",
+     "litros": 100,
+     "preco": 5799,
+     "idProd": 25,
+     "acrescimo": 200,
+     "url": "climatizador-joape-guaruja-pedestal-100",
+     "cores": "Cinza:317 Preto:321 Amarelo:311 Azul:313 Branco:315 Laranja:319 Verde:323 Vermelho:325",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Guaruja-Pedestal-Laranja-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-guaruja",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Guaruja-Suporte-Amarelo-01-480x480.jpg",
+   "descricao": "12.000 m³/h e 20 m de alcance para galpões, academias, igrejas e áreas de até 150 m².",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "fortaleza",
+   "nome": "Joape Fortaleza",
+   "linha": "Industrial",
+   "vazao": 18000,
+   "area": 200,
+   "alcance": 25,
+   "ruido": 77,
+   "potencia": 711,
+   "potenciaEstimada": true,
+   "variantes": [
+    {
+     "nome": "Fortaleza — rede hidráulica",
+     "agua": "rede",
+     "preco": 4699,
+     "idProd": 27,
+     "acrescimo": 100,
+     "url": "climatizador-joape-fortaleza",
+     "cores": "Cinza:333 Preto:335 Amarelo:327 Azul:329 Branco:331 Laranja:601 Verde:337 Vermelho:339",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Fortaleza-laranja-480x342.jpg"
+    },
+    {
+     "nome": "Fortaleza inclinado — rede hidráulica",
+     "agua": "rede",
+     "preco": 5699,
+     "idProd": 143,
+     "url": "climatizador-evaporativo/linha-industrial/climatizador-joape-fortaleza-inclinado",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/fortaleza-inclinao-01-480x480.jpg"
+    },
+    {
+     "nome": "Fortaleza com pedestal 80 L",
+     "agua": "reservatorio",
+     "litros": 80,
+     "preco": 6399,
+     "idProd": 29,
+     "acrescimo": 200,
+     "url": "climatizador-joape-fortaleza-pedestal-80",
+     "cores": "Cinza:349 Preto:351 Amarelo:343 Azul:345 Branco:347 Laranja:341 Verde:353 Vermelho:355",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Fortaleza-pedestal-verde-480x342.jpg"
+    },
+    {
+     "nome": "Fortaleza com pedestal 100 L",
+     "agua": "reservatorio",
+     "litros": 100,
+     "preco": 6399,
+     "idProd": 31,
+     "acrescimo": 200,
+     "url": "climatizador-joape-fortaleza-pedestal-100",
+     "cores": "Cinza:365 Preto:367 Amarelo:359 Azul:361 Branco:363 Laranja:357 Verde:369 Vermelho:371",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Fortaleza-pedestal-verde-480x342.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-fortaleza",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Fortaleza-laranja-480x342.jpg",
+   "descricao": "Alta vazão (18.000 m³/h) e 25 m de alcance para indústrias, eventos e grandes ambientes.",
+   "garantia": "1 ano"
+  },
+  {
+   "id": "ciclone",
+   "nome": "Joape Ciclone",
+   "linha": "Industrial",
+   "vazao": 22000,
+   "area": 300,
+   "alcance": 40,
+   "ruido": 86,
+   "potencia": 991,
+   "potenciaEstimada": true,
+   "variantes": [
+    {
+     "nome": "Ciclone — rede hidráulica",
+     "agua": "rede",
+     "preco": 8999,
+     "idProd": 147,
+     "acrescimo": 0,
+     "url": "linha-comercial/climatizador-joape-ciclone",
+     "cores": "Cinza:597 Preto:599",
+     "imagem": "https://www.joape.com.br/wp-content/uploads/Ciclone-A-Cinza-01-480x480.jpg"
+    }
+   ],
+   "slug": "climatizador-joape-ciclone",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Ciclone-A-Cinza-01-480x480.jpg",
+   "descricao": "O maior da linha: 22.000 m³/h e 40 m de alcance para galpões e áreas de até 300 m².",
+   "garantia": "1 ano"
+  }
+ ],
+ "outros": [
+  {
+   "slug": "climatizador-fortaleza-alta-periculosidade",
+   "nome": "Climatizador Fortaleza para Ambientes de Alta Periculosidade",
+   "categoria": "climatizadores",
+   "linha": "Industrial",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Climatizador-anti-explo-1-480x402.jpg",
+   "descricao": "Componentes em aço carbono, aço inox e alumínio, com motorização WEG à prova de explosão. Indicado para refinarias, envasadoras de gás e indústria química.",
+   "variantes": [
+    {
+     "nome": "Climatizador Fortaleza para Ambientes de Alta Periculosidade",
+     "preco": null,
+     "idProd": 135,
+     "url": "climatizador-evaporativo/linha-industrial/fortaleza-para-ambientes-industriais-de-alta-periculosidade",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "umidificador-flv",
+   "nome": "Umidificador FLV Joape",
+   "categoria": "flv",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Umidificador-FLV-Agas-5-1.jpg",
+   "descricao": "Umidificador horizontal em aço inox para o setor de frutas, legumes e verduras. Cria um microclima mais úmido e fresco na área de exposição e reduz a perda de água dos produtos.",
+   "variantes": [
+    {
+     "nome": "Umidificador FLV Joape",
+     "preco": null,
+     "idProd": 155,
+     "url": "flv/umidificador-flv",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "pulverizador-joape-fast",
+   "nome": "Pulverizador Joape Fast",
+   "categoria": "pulverizadores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Joape-Fast-Lateral-1500-480x480.jpg",
+   "descricao": "Pulverizador com o sistema de disco Joape.",
+   "variantes": [
+    {
+     "nome": "Pulverizador Joape Fast",
+     "preco": 4998,
+     "idProd": 63,
+     "url": "joape-care/joape-fast",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "ventilador-c-60",
+   "nome": "Ventilador C-60",
+   "categoria": "ventiladores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Ventilador-C60_Frontal-2-480x480.jpg",
+   "descricao": "Ventilador industrial de alta vazão.",
+   "variantes": [
+    {
+     "nome": "Ventilador C-60",
+     "preco": 3499,
+     "idProd": 117,
+     "url": "ventilador/ventilador-c-60",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "ventilador-f-60",
+   "nome": "Ventilador F-60",
+   "categoria": "ventiladores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Ventilador-F60_Frontal-480x480.jpg",
+   "descricao": "Ventilador industrial robusto para linhas de produção e galpões.",
+   "variantes": [
+    {
+     "nome": "Ventilador F-60",
+     "preco": 3499,
+     "idProd": 119,
+     "url": "ventilador/ventilador-f-60",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "ventilador-c-60-pedestal",
+   "nome": "Ventilador C-60 com Pedestal",
+   "categoria": "ventiladores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Ventilador-lado-preto-ped-480x480.jpg",
+   "descricao": "Ventilador C-60 montado em pedestal.",
+   "variantes": [
+    {
+     "nome": "Ventilador C-60 com Pedestal",
+     "preco": 4499,
+     "idProd": 121,
+     "url": "ventiladores-industriais/ventilador-c-60-com-pedestal",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "ventilador-f-60-pedestal",
+   "nome": "Ventilador F-60 com Pedestal",
+   "categoria": "ventiladores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Ventilador-F60-480x480.jpg",
+   "descricao": "Ventilador F-60 montado em pedestal.",
+   "variantes": [
+    {
+     "nome": "Ventilador F-60 com Pedestal",
+     "preco": 4499,
+     "idProd": 125,
+     "url": "ventiladores-industriais/ventilador-f-60-com-pedestal",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "ventilador-olhal-f-60",
+   "nome": "Ventilador Olhal F-60",
+   "categoria": "ventiladores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Image-4-480x480.jpeg",
+   "descricao": "Ventilador F-60 com olhal para fixação suspensa.",
+   "variantes": [
+    {
+     "nome": "Ventilador Olhal F-60",
+     "preco": 3499,
+     "idProd": 141,
+     "url": "ventiladores/ventilador-olhal-f-60",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "ventilador-f-80",
+   "nome": "Ventilador F-80",
+   "categoria": "ventiladores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Ventilador-F60_Frontal-480x480.jpg",
+   "descricao": "O maior ventilador industrial Joape.",
+   "imagem_provisoria": true,
+   "variantes": [
+    {
+     "nome": "Ventilador F-80",
+     "preco": 7399,
+     "idProd": 153,
+     "url": "ventilador-/ventilador-f-80",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "exaustor-joape-f-60",
+   "nome": "Exaustor Joape F-60",
+   "categoria": "exaustores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Exaustor-F60-Frontal-480x480.jpg",
+   "descricao": "Exaustor industrial para renovação do ar.",
+   "variantes": [
+    {
+     "nome": "Exaustor Joape F-60",
+     "preco": 3499,
+     "idProd": 127,
+     "url": "exaustor/exaustor-f-60",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "exaustor-joape-c-60",
+   "nome": "Exaustor Joape C-60",
+   "categoria": "exaustores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Exaustor-C60-Frontal-480x480.jpg",
+   "descricao": "Exaustor industrial para renovação do ar.",
+   "variantes": [
+    {
+     "nome": "Exaustor Joape C-60",
+     "preco": 3499,
+     "idProd": 129,
+     "url": "exaustor/exaustor-c-60",
+     "disponivel": true
+    }
+   ]
+  },
+  {
+   "slug": "exaustor-joape-f-600",
+   "nome": "Exaustor Joape F-600",
+   "categoria": "exaustores",
+   "imagem": "https://www.joape.com.br/wp-content/uploads/Exaustor-F-600-480x480.jpg",
+   "descricao": "Exaustor industrial para renovação do ar.",
+   "variantes": [
+    {
+     "nome": "Exaustor Joape F-600",
+     "preco": 3499,
+     "idProd": 77,
+     "url": "exaustor/exaustor-joape-f-600",
+     "disponivel": true
+    }
+   ]
+  }
+ ],
+ "calculadora": {
+  "ambientes": [
+   {
+    "id": "residencial",
+    "nome": "Residência (quarto, sala, varanda fechada)",
+    "fator": 1,
+    "ruidoMax": 66
+   },
+   {
+    "id": "escritorio",
+    "nome": "Escritório, consultório ou sala de aula",
+    "fator": 1,
+    "ruidoMax": 67
+   },
+   {
+    "id": "loja",
+    "nome": "Loja, mercado ou showroom",
+    "fator": 1.1,
+    "ruidoMax": 72
+   },
+   {
+    "id": "restaurante",
+    "nome": "Restaurante, bar ou salão de festas",
+    "fator": 1.2,
+    "ruidoMax": 72
+   },
+   {
+    "id": "academia",
+    "nome": "Academia, quadra ou igreja",
+    "fator": 1.25,
+    "ruidoMax": 77
+   },
+   {
+    "id": "cozinha",
+    "nome": "Cozinha industrial, padaria ou lavanderia",
+    "fator": 1.5,
+    "ruidoMax": 86
+   },
+   {
+    "id": "galpao",
+    "nome": "Galpão, depósito ou oficina",
+    "fator": 1.1,
+    "ruidoMax": 999
+   },
+   {
+    "id": "industria",
+    "nome": "Indústria com fornos ou máquinas quentes",
+    "fator": 1.5,
+    "ruidoMax": 999
+   },
+   {
+    "id": "agro",
+    "nome": "Aviário, granja, estábulo ou estufa",
+    "fator": 1.3,
+    "ruidoMax": 999
+   },
+   {
+    "id": "externo",
+    "nome": "Área aberta ou semiaberta (eventos, pátio)",
+    "fator": 1.4,
+    "ruidoMax": 999
+   }
+  ],
+  "clima": {
+   "seco": {
+    "nome": "seco",
+    "fator": 1,
+    "reducao": "8 a 10 °C"
+   },
+   "moderado": {
+    "nome": "moderado",
+    "fator": 1.1,
+    "reducao": "5 a 7 °C"
+   },
+   "umido": {
+    "nome": "úmido",
+    "fator": 1.25,
+    "reducao": "2 a 4 °C"
+   }
+  },
+  "limites": {
+   "maxUnidades": 40,
+   "superdimensionado": 3.5,
+   "economiaMax": 0.8
+  },
+  "peDireitoRef": {
+   "Residencial": 2.8,
+   "Comercial": 3.5,
+   "Industrial": 6
+  },
+  "semComparacaoAC": [
+   "galpao",
+   "industria",
+   "agro",
+   "externo"
+  ],
+  "usoBob": {
+   "ambientes": [
+    "residencial",
+    "escritorio"
+   ],
+   "uso": "interno",
+   "modelos": [
+    "bob",
+    "bobsuper"
+   ]
+  }
+ },
+ "lojaIgnorados": []
+}
