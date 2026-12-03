@@ -20,7 +20,10 @@ $fotos = array_keys($fotos) ?: [$p['imagem']];
 // Fotos que aparecem ao abrir a página: as da 1ª versão, na 1ª cor (cada cor tem a sua galeria na loja)
 $v0 = $variantes[0] ?? [];
 $cor0 = cores_variante($v0)[0]['cor'] ?? null;
-$fotosIniciais = ($cor0 && !empty($v0['conteudo']['fotosCor'][$cor0])) ? $v0['conteudo']['fotosCor'][$cor0] : (!empty($v0['conteudo']['imagens']) ? $v0['conteudo']['imagens'] : $fotos);
+$fotosGerais0 = !empty($v0['conteudo']['imagens']) ? $v0['conteudo']['imagens'] : $fotos;
+$fotosCor0 = $cor0 ? ($v0['conteudo']['fotosCor'][$cor0] ?? []) : [];
+// cor com galeria completa (3+ fotos): só ela; cor com 1 ou 2 fotos: elas primeiro e depois as fotos gerais
+$fotosIniciais = count($fotosCor0) >= 3 ? $fotosCor0 : array_values(array_unique(array_merge($fotosCor0, $fotosGerais0)));
 $descricaoLoja = '';
 foreach ($comConteudo as $v) if (!empty($v['conteudo']['descricao'])) { $descricaoLoja = $v['conteudo']['descricao']; break; }
 $dadosJs = array_map(fn($v) => [

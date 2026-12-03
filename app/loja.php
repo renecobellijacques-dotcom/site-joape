@@ -226,7 +226,10 @@ function loja_ler_galeria_cor(string $html): array
 /** HTML limpo e sem os espaços que a leitura insere entre blocos. */
 function loja_html_limpo(string $bruto): string
 {
+    // blocos <div> do editor da loja viram parágrafos (senão o título "grudaria" no texto seguinte)
+    $bruto = (string)preg_replace(['~<div\b[^>]*>~i', '~</div>~i'], ['<p>', '</p>'], $bruto);
     $h = sanitizar_html($bruto);
+    $h = (string)preg_replace('~<p>(?:\s|\x{a0}|&nbsp;|<br>)*</p>~u', '', $h);
     $h = (string)preg_replace(['~\s+(</(?:li|p|h[1-6]|td|th|ul|ol|blockquote)>)~u', '~(<(?:li|p|h[1-6]|td|th|ul|ol|blockquote)>)\s+~u', '~>\s+(<(?:li|p|h[1-6]|ul|ol|table|tr|figure|blockquote)\b)~u', '~<(h[1-6])><br>~'], ['$1', '$1', '>$1', '<$1>'], $h);
     $h = (string)preg_replace(['~^(\s*<br>\s*)+~', '~(\s*<br>\s*)+$~'], '', trim($h));
     return trim($h);

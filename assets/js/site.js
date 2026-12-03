@@ -88,8 +88,10 @@
       }
       var cor = v.cores.filter(function (c) { return c.cor === selC.value; })[0];
       // Fotos da versão e da cor escolhidas (na loja, cada cor tem a sua galeria)
-      var fotos = (cor && v.fotosCor && v.fotosCor[cor.cor] && v.fotosCor[cor.cor].length) ? v.fotosCor[cor.cor]
-                : (v.fotos && v.fotos.length ? v.fotos : [v.imagem]);
+      var gerais = v.fotos && v.fotos.length ? v.fotos : [v.imagem];
+      var daCor = (cor && v.fotosCor && v.fotosCor[cor.cor]) || [];
+      // cor com galeria completa (3+ fotos): só ela; com 1 ou 2 fotos: elas primeiro e depois as gerais
+      var fotos = daCor.length >= 3 ? daCor : daCor.concat(gerais.filter(function (f) { return daCor.indexOf(f) < 0; }));
       mostrarGaleria(fotos);
       var pu = cor ? cor.preco : v.preco;
       var agua = $("#pv-agua");

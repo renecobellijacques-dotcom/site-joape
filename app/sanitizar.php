@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 const HTML_PERMITIDO = [
     'p' => [], 'br' => [], 'h2' => [], 'h3' => [], 'h4' => [],
-    'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [],
+    'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'sup' => [], 'sub' => [],
     'ul' => [], 'ol' => [], 'li' => [], 'blockquote' => [],
     'a' => ['href', 'title', 'target'],
     'img' => ['src', 'alt', 'width', 'height', 'data-midia'],
