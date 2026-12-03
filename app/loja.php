@@ -194,53 +194,125 @@ function loja_foto_original(string $url): ?string
     return 'https://images.tcdn.com.br/img/img_prod/' . $m[1] . '/' . $nome;
 }
 
-/**
- * Conteúdo do produto na loja: descrição (HTML limpo), todas as fotos da galeria,
- * vídeos (aba "Vídeo" e vídeos dentro da descrição) e manuais em PDF (abas personalizadas).
- */
-function loja_conteudo_produto(DOMXPath $xp, ?DOMNode $desc, string $html): array
+/** Fotos (tamanho original) de um bloco de galeria da Tray (#colFotos), na ordem da loja. */
+function loja_fotos_galeria(DOMXPath $xp, ?DOMNode $ctx = null): array
 {
-    // Descrição: o miolo da aba "Descrição Geral"
+    $fotos = [];
+    $q = ".//*[@id='colFotos']//a[contains(@class,'cloud-zoom-gallery')]/@href | .//a[@id='container_thumb']/@href | .//*[@id='colFotos']//img/@src";
+    foreach ($xp->query($ctx ? $q : str_replace('.//', '//', $q), $ctx) as $a) if ($f = loja_foto_original($a->nodeValue)) $fotos[$f] = true;
+    return array_keys($fotos);
+}
+
+/** Vídeos (YouTube/Vimeo) de um trecho da página: galeria, aba "Vídeo" e descrição. */
+function loja_videos(DOMXPath $xp, ?DOMNode $ctx = null): array
+{
+    $videos = [];
+    $q = ".//*[@id='colFotos' or @id='colVideo' or @id='descricao' or contains(@class,'produto-video')]//*[self::iframe or self::a or self::embed]/@*[name()='src' or name()='href' or name()='data-src']";
+    foreach ($xp->query($ctx ? $q : str_replace('.//', '//', $q), $ctx) as $a) {
+        $v = identificar_video($a->nodeValue);
+        if ($v && $v[0] !== 'instagram') $videos[$v[0] . ':' . $v[1]] = ['provedor' => $v[0], 'id' => $v[1]];
+    }
+    return array_values($videos);
+}
+
+/** Galeria de uma cor (resposta de /mvc/store/product/variant_gallery da Tray). */
+function loja_ler_galeria_cor(string $html): array
+{
+    $xp = loja_dom('<html><body><div id="raiz">' . $html . '</div></body></html>');
+    $raiz = $xp->query("//*[@id='raiz']")->item(0);
+    return ['imagens' => loja_fotos_galeria($xp, $raiz), 'videos' => loja_videos($xp, $raiz)];
+}
+
+/** HTML limpo e sem os espaços que a leitura insere entre blocos. */
+function loja_html_limpo(string $bruto): string
+{
+    $h = sanitizar_html($bruto);
+    $h = (string)preg_replace(['~\s+(</(?:li|p|h[1-6]|td|th|ul|ol|blockquote)>)~u', '~(<(?:li|p|h[1-6]|td|th|ul|ol|blockquote)>)\s+~u', '~>\s+(<(?:li|p|h[1-6]|ul|ol|table|tr|figure|blockquote)\b)~u', '~<(h[1-6])><br>~'], ['$1', '$1', '>$1', '<$1>'], $h);
+    $h = (string)preg_replace(['~^(\s*<br>\s*)+~', '~(\s*<br>\s*)+$~'], '', trim($h));
+    return trim($h);
+}
+
+function loja_html_interno(DOMNode $no): string
+{
+    $h = '';
+    foreach ($no->childNodes as $f) $h .= $no->ownerDocument->saveHTML($f);
+    return $h;
+}
+
+/**
+ * Conteúdo do produto na loja, como aparece nas abas da página:
+ * descrição (HTML limpo), fotos da galeria, vídeos, manuais em PDF,
+ * outras abas com texto (itens inclusos, características, abas personalizadas)
+ * e avaliações de clientes, quando houver.
+ */
+function loja_conteudo_produto(DOMXPath $xp, ?DOMNode $desc, string $html, array $dl = []): array
+{
+    // Descrição Geral
     $descricao = '';
     if ($desc) {
         $miolo = $xp->query(".//*[contains(concat(' ', normalize-space(@class), ' '), ' board_htm ')]", $desc)->item(0) ?: $desc;
-        $bruto = '';
-        foreach ($miolo->childNodes as $f) $bruto .= $miolo->ownerDocument->saveHTML($f);
-        $descricao = sanitizar_html($bruto);
-        // tira os espaços que a leitura insere entre blocos
-        $descricao = trim((string)preg_replace(['~\s+(</(?:li|p|h[1-6]|td|th|ul|ol|blockquote)>)~u', '~(<(?:li|p|h[1-6]|td|th|ul|ol|blockquote)>)\s+~u', '~>\s+(<(?:li|p|h[1-6]|ul|ol|table|tr|figure|blockquote)\b)~u'], ['$1', '$1', '>$1'], $descricao));
+        $descricao = loja_html_limpo(loja_html_interno($miolo));
     }
 
-    // Fotos: galeria do produto (miniaturas e foto principal), na ordem da loja
-    $fotos = [];
-    $fontes = $xp->query("//*[@id='colFotos']//a[contains(@class,'cloud-zoom-gallery')]/@href | //a[@id='container_thumb']/@href | //*[@id='colFotos']//img/@src");
-    foreach ($fontes as $a) if ($f = loja_foto_original($a->nodeValue)) $fotos[$f] = true;
+    // Fotos da galeria principal
+    $fotos = loja_fotos_galeria($xp);
     if (!$fotos && preg_match_all('~https?://images\.tcdn\.com\.br/img/img_prod/\d+/[^"\'\s<>?)]+\.(?:jpe?g|png|webp|gif)~i', $html, $mi)) {
-        // modelo de página diferente: usa as fotos do produto encontradas na página, sem miniaturas de outros produtos
         foreach ($mi[0] as $img) if (!preg_match('~/\d{2,4}_~', $img) && ($f = loja_foto_original($img))) $fotos[$f] = true;
+        $fotos = array_keys($fotos);
     }
 
-    // Vídeos: aba de vídeo + vídeos citados na descrição
-    $videos = [];
-    foreach ($xp->query("//*[@id='colVideo']//iframe/@src | //*[@id='colVideo']//a/@href | //*[@id='descricao']//iframe/@src | //*[@id='descricao']//a/@href") as $a) {
-        if ($v = identificar_video($a->nodeValue)) if ($v[0] !== 'instagram') $videos[$v[0] . ':' . $v[1]] = ['provedor' => $v[0], 'id' => $v[1]];
+    // Abas: título de cada uma (Descrição Geral, Avaliações, Manual do Usuário...)
+    $titulos = [];
+    foreach ($xp->query("//*[@id='ProdAbas']//a[@data-tab-container-id]") as $a) {
+        $titulos[ltrim($a->getAttribute('data-tab-container-id'), '#')] = loja_texto($a->textContent);
     }
 
-    // Manuais e catálogos em PDF (abas personalizadas da loja e links da descrição)
+    // Manuais em PDF (abas personalizadas e descrição) e abas com texto
     $manuais = [];
-    foreach ($xp->query("//*[starts-with(@id,'AbaPersonalizadaConteudo')]//a[@href] | //*[@id='descricao']//a[@href]") as $a) {
-        $href = trim($a->getAttribute('href'));
-        if (!preg_match('~^https?://[^\s]+\.pdf(\?.*)?$~i', $href)) continue;
-        $titulo = loja_texto($a->textContent);
-        if ($titulo === '' || mb_strlen($titulo) > 80) $titulo = preg_match('~manual~i', $href) ? 'Manual do usuário' : 'Documento (PDF)';
-        $manuais[$href] = ['titulo' => $titulo, 'url' => $href];
+    $abas = [];
+    $caixas = $xp->query("//*[starts-with(@id,'AbaPersonalizadaConteudo') or @id='itensInclusos' or @id='caracteristicas']");
+    foreach ($caixas as $cx) {
+        $id = $cx->getAttribute('id');
+        $tituloAba = $titulos[$id] ?? ['itensInclusos' => 'Itens inclusos', 'caracteristicas' => 'Características'][$id] ?? 'Mais informações';
+        foreach ($xp->query('.//a[@href]', $cx) as $a) {
+            $href = trim($a->getAttribute('href'));
+            if (!preg_match('~^https?://\S+\.pdf(\?\S*)?$~i', $href)) continue;
+            $t = loja_texto($a->textContent);
+            $manuais[$href] = ['titulo' => $t !== '' && mb_strlen($t) <= 80 ? $t : ($tituloAba ?: 'Manual do usuário'), 'url' => $href];
+            $a->parentNode->removeChild($a); // o link vira "manual"; a aba só entra se tiver texto além dele
+        }
+        $txt = loja_texto($cx->textContent);
+        if ($txt !== '' && mb_strlen($txt) > 3) $abas[] = ['titulo' => $tituloAba, 'html' => loja_html_limpo(loja_html_interno($cx))];
     }
+    if ($desc) {
+        foreach ($xp->query('.//a[@href]', $desc) as $a) {
+            $href = trim($a->getAttribute('href'));
+            if (preg_match('~^https?://\S+\.pdf(\?\S*)?$~i', $href) && !isset($manuais[$href])) {
+                $t = loja_texto($a->textContent);
+                $manuais[$href] = ['titulo' => $t !== '' && mb_strlen($t) <= 80 ? $t : 'Documento (PDF)', 'url' => $href];
+            }
+        }
+    }
+
+    // Avaliações de clientes (a aba traz também o formulário, que fica de fora)
+    $avaliacoes = '';
+    if ($c = $xp->query("//*[@id='coments']")->item(0)) {
+        foreach (iterator_to_array($xp->query(".//form | .//*[@id='comentario_cliente'] | .//*[contains(@class,'blocoSucesso') or contains(@class,'blocoAlerta')] | .//h2 | .//script | .//style", $c)) as $no) {
+            if ($no->parentNode) $no->parentNode->removeChild($no);
+        }
+        if (loja_texto($c->textContent) !== '') $avaliacoes = loja_html_limpo(loja_html_interno($c));
+    }
+    $nota = $dl['rating'] ?? null;
 
     return [
         'descricao' => $descricao,
-        'imagens' => array_slice(array_keys($fotos), 0, 30),
-        'videos' => array_values($videos),
+        'imagens' => array_slice($fotos, 0, 30),
+        'fotosCor' => [],
+        'videos' => loja_videos($xp),
         'manuais' => array_values($manuais),
+        'abas' => $abas,
+        'avaliacoes' => $avaliacoes,
+        'nota' => is_array($nota) && (int)($nota['count'] ?? 0) > 0 ? ['quantidade' => (int)$nota['count'], 'media' => round((float)$nota['average'], 1)] : null,
     ];
 }
 
@@ -258,7 +330,11 @@ function loja_ler_pagina(string $url, string $html): array
         if ($desc) {
             foreach ($xp->query('.//li|.//p|.//tr', $desc) as $no) {
                 $forte = $xp->query('.//strong|.//b|.//th', $no)->item(0);
-                if (!$forte) continue;
+                if (!$forte) {
+                    // item sem negrito: "Rótulo: valor"
+                    if (preg_match('~^([^:]{2,60}):\s*(.+)$~u', loja_texto($no->textContent), $mm) && !isset($ficha[$mm[1]])) $ficha[$mm[1]] = mb_substr($mm[2], 0, 200);
+                    continue;
+                }
                 $rotulo = rtrim(loja_texto($forte->textContent), ': ');
                 $valor = trim(ltrim(substr(loja_texto($no->textContent), strlen(loja_texto($forte->textContent))), ': '));
                 if ($rotulo !== '' && $valor !== '' && mb_strlen($rotulo) <= 60 && !isset($ficha[$rotulo])) $ficha[$rotulo] = mb_substr($valor, 0, 200);
@@ -266,7 +342,7 @@ function loja_ler_pagina(string $url, string $html): array
         }
         $descricao = $desc ? mb_substr(loja_texto($desc->textContent), 0, 8000) : '';
 
-        $conteudo = loja_conteudo_produto($xp, $desc, $html);
+        $conteudo = loja_conteudo_produto($xp, $desc, $html, $dl);
         $skus = [];
         foreach ((array)($dl['listSku'] ?? []) as $s) {
             if (!is_array($s)) continue;
@@ -375,17 +451,34 @@ function loja_passo(int $vid): array
 
     for ($n = 0; $n < $porPasso && $pos < count($fila) && microtime(true) < $limite; $n++, $pos++) {
         $url = $fila[$pos];
-        $reg = ['verificacao_id' => $vid, 'url' => loja_caminho($url), 'tipo' => 'falha', 'id_produto' => null, 'http' => null, 'dados' => null, 'hash' => null, 'erro' => null];
+        // Galeria de uma cor: "…/variant_gallery/?…#galeria:<idProduto>:<Cor>"
+        $galeria = preg_match('~#galeria:(\d+):(.+)$~u', $url, $mg) ? ['id' => (int)$mg[1], 'cor' => rawurldecode($mg[2])] : null;
+        $reg = ['verificacao_id' => $vid, 'url' => $galeria ? 'galeria:' . $galeria['id'] . ':' . $galeria['cor'] : loja_caminho($url), 'tipo' => 'falha',
+                'id_produto' => $galeria['id'] ?? null, 'http' => null, 'dados' => null, 'hash' => null, 'erro' => null];
         try {
             if ($n > 0 && $pausa) usleep($pausa * 1000);
-            [$codigo, $html] = loja_baixar($url);
+            [$codigo, $html] = loja_baixar(preg_replace('~#.*$~', '', $url));
             $reg['http'] = $codigo;
             if ($codigo >= 400) {
                 $reg['tipo'] = 'http';
                 $reg['erro'] = "HTTP $codigo";
-                if ($codigo >= 500) $erros[] = loja_caminho($url) . ": a loja respondeu HTTP $codigo";
+                if ($codigo >= 500 || $galeria) $erros[] = $reg['url'] . ": a loja respondeu HTTP $codigo";
+            } elseif ($galeria) {
+                $d = ['tipo' => 'galeria', 'id' => $galeria['id'], 'cor' => $galeria['cor']] + loja_ler_galeria_cor($html);
+                $reg['tipo'] = 'galeria';
+                $reg['dados'] = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             } else {
                 $d = loja_ler_pagina($url, $html);
+                // Cada cor tem a própria galeria de fotos na loja: entra na fila logo em seguida
+                if ($d['tipo'] === 'produto') {
+                    $codigoLoja = catalogo_bruto()['lojaCodigo'] ?? 'mzp8ujvr';
+                    $extras = [];
+                    foreach (loja_cores($d) as $cor => $info) {
+                        $extras[] = loja_base() . 'mvc/store/product/variant_gallery/?loja=' . rawurlencode($codigoLoja) . '&variant_id=' . (int)$info['sku']
+                            . '&product_id=' . (int)$d['id'] . '#galeria:' . (int)$d['id'] . ':' . rawurlencode($cor);
+                    }
+                    if ($extras) array_splice($fila, $pos + 1, 0, $extras);
+                }
                 $reg['tipo'] = $d['tipo'];
                 $reg['id_produto'] = $d['id'] ?? null;
                 $reg['dados'] = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -398,7 +491,7 @@ function loja_passo(int $vid): array
         inserir('loja_leituras', $reg);
     }
 
-    $dados = ['posicao' => $pos, 'paginas' => $pos, 'erros' => json_encode(array_slice($erros, -50), JSON_UNESCAPED_UNICODE), 'atualizado_em' => agora()];
+    $dados = ['fila' => json_encode(array_values($fila), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 'posicao' => $pos, 'paginas' => $pos, 'erros' => json_encode(array_slice($erros, -50), JSON_UNESCAPED_UNICODE), 'atualizado_em' => agora()];
     atualizar('loja_verificacoes', $vid, $dados);
     if ($pos >= count($fila)) loja_finalizar($vid);
     return loja_situacao(q1('SELECT * FROM loja_verificacoes WHERE id = ?', [$vid]));
@@ -527,11 +620,17 @@ function loja_preco_cor_site(array $v, string $cor, array $coresBase, ?float $ba
 function loja_conteudo_normal(?array $c): string
 {
     if (!$c) return '';
+    $fc = $c['fotosCor'] ?? [];
+    ksort($fc);
     return json_encode([
         'descricao' => trim((string)($c['descricao'] ?? '')),
         'imagens' => array_values($c['imagens'] ?? []),
+        'fotosCor' => $fc,
         'videos' => array_values(array_map(fn($v) => $v['provedor'] . ':' . $v['id'], $c['videos'] ?? [])),
-        'manuais' => array_values(array_map(fn($m) => $m['url'], $c['manuais'] ?? [])),
+        'manuais' => array_values(array_map(fn($m) => $m['titulo'] . '|' . $m['url'], $c['manuais'] ?? [])),
+        'abas' => array_values($c['abas'] ?? []),
+        'avaliacoes' => trim((string)($c['avaliacoes'] ?? '')),
+        'nota' => $c['nota'] ?? null,
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
@@ -602,11 +701,24 @@ function loja_detectar(array $leituras, array $c, array $anterior): array
 
     $produtos = [];
     $porUrl = [];
+    $galeriaFalhou = [];
     foreach ($leituras as $l) {
         $porUrl[$l['url']] = $l;
         if ($l['tipo'] === 'produto') {
             $d = json_decode($l['dados'], true);
             if (!isset($produtos[$d['id']])) $produtos[$d['id']] = $d; // mesmo produto em dois endereços: vale o primeiro
+        }
+    }
+    // Fotos de cada cor (e vídeos que só aparecem nelas) entram no conteúdo do produto
+    foreach ($leituras as $l) {
+        if (!str_starts_with($l['url'], 'galeria:')) continue;
+        $id = (int)$l['id_produto'];
+        if ($l['tipo'] !== 'galeria') { $galeriaFalhou[$id] = true; continue; }
+        if (!isset($produtos[$id])) continue;
+        $g = json_decode($l['dados'], true);
+        if ($g['imagens']) $produtos[$id]['conteudo']['fotosCor'][$g['cor']] = $g['imagens'];
+        foreach ($g['videos'] as $vd) {
+            if (!in_array($vd, $produtos[$id]['conteudo']['videos'], true)) $produtos[$id]['conteudo']['videos'][] = $vd;
         }
     }
 
@@ -672,7 +784,8 @@ function loja_detectar(array $leituras, array $c, array $anterior): array
 
             // Descrição, fotos, vídeos e manuais da loja → página do produto no site
             $cLoja = $prod['conteudo'] ?? null;
-            if ($cLoja && ($cLoja['descricao'] !== '' || $cLoja['imagens'])) {
+            // se a galeria de alguma cor não carregou, não propõe nada (evita tirar fotos do site por erro de conexão)
+            if ($cLoja && empty($galeriaFalhou[$id]) && ($cLoja['descricao'] !== '' || $cLoja['imagens'])) {
                 $cSite = loja_conteudo_normal($v['conteudo'] ?? null);
                 if ($cSite !== loja_conteudo_normal($cLoja)) {
                     $add($base + ['chave' => "conteudo:$id", 'tipo' => 'conteudo', 'titulo' => $rot, 'antes' => $v['conteudo'] ?? null, 'depois' => $cLoja]);
@@ -1073,6 +1186,13 @@ function loja_resumo_conteudo(?array $antes, array $depois): array
     $conta('Fotos', $a['imagens'] ?? [], $depois['imagens'], fn($x) => $x);
     $conta('Vídeos', $a['videos'] ?? [], $depois['videos'], fn($x) => $x['provedor'] . ':' . $x['id']);
     $conta('Manuais', $a['manuais'] ?? [], $depois['manuais'], fn($x) => $x['url']);
+    $fc = $depois['fotosCor'] ?? [];
+    if ($fc) {
+        $total = array_sum(array_map('count', $fc));
+        $r[] = 'Fotos por cor: ' . count($fc) . ' cor(es), ' . $total . ' foto(s)' . (($a['fotosCor'] ?? []) == $fc ? '' : ' (' . (($a['fotosCor'] ?? []) ? 'alteradas' : 'novas') . ')');
+    }
+    if (!empty($depois['abas'])) $r[] = 'Outras abas: ' . implode(', ', array_column($depois['abas'], 'titulo'));
+    $r[] = !empty($depois['avaliacoes']) ? 'Avaliações de clientes: sim' . (!empty($depois['nota']) ? ' (' . $depois['nota']['quantidade'] . ', média ' . number_format($depois['nota']['media'], 1, ',', '') . ')' : '') : 'Avaliações de clientes: nenhuma na loja';
     return $r;
 }
 

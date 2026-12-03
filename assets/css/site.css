@@ -296,3 +296,4 @@ address{font-style:normal;margin-bottom:.6rem}
 .produto-extras figure{margin:0 0 1.4rem}
 .produto-manuais{display:grid;gap:.6rem}
 @media (max-width:860px){.produto-detalhes{grid-template-columns:1fr}}
+.produto-nota{font-size:.95rem;color:#c98a00;font-weight:600;margin-left:.4rem}

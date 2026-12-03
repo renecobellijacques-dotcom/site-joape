@@ -84,10 +84,13 @@
         selC.innerHTML = v.cores.map(function (c) { return '<option value="' + c.cor + '">' + c.cor + (c.preco > v.preco ? " (+" + brl(c.preco - v.preco) + ")" : "") + "</option>"; }).join("");
         if (v.cores.some(function (c) { return c.cor === anterior; })) selC.value = anterior;
         $("#pv-cor-box").hidden = !v.cores.length;
-        $("#produto-foto").src = v.imagem;
-        marcarMiniatura(v.imagem);
+
       }
       var cor = v.cores.filter(function (c) { return c.cor === selC.value; })[0];
+      // Fotos da versão e da cor escolhidas (na loja, cada cor tem a sua galeria)
+      var fotos = (cor && v.fotosCor && v.fotosCor[cor.cor] && v.fotosCor[cor.cor].length) ? v.fotosCor[cor.cor]
+                : (v.fotos && v.fotos.length ? v.fotos : [v.imagem]);
+      mostrarGaleria(fotos);
       var pu = cor ? cor.preco : v.preco;
       var agua = $("#pv-agua");
       if (agua) agua.textContent = v.agua === "rede" ? "Rede hidráulica" : (v.litros ? "Reservatório de " + v.litros + " L" : "Reservatório");
@@ -133,13 +136,28 @@
     });
   });
 
-  /* Galeria do produto: miniaturas trocam a foto principal */
+  /* Galeria do produto: miniaturas trocam a foto principal; a cor escolhida troca a galeria */
   function marcarMiniatura(src) {
     document.querySelectorAll(".produto-miniaturas button").forEach(function (b) {
       if (b.dataset.foto === src) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
   }
-  document.querySelectorAll(".produto-miniaturas button").forEach(function (b) {
-    b.addEventListener("click", function () { var f = document.getElementById("produto-foto"); if (f) f.src = b.dataset.foto; marcarMiniatura(b.dataset.foto); });
+  var galeriaAtual = "";
+  function mostrarGaleria(fotos) {
+    var box = document.querySelector(".produto-miniaturas"), foto = document.getElementById("produto-foto");
+    if (!box || !foto || !fotos.length) return;
+    var chave = fotos.join("|");
+    if (chave === galeriaAtual) return;
+    galeriaAtual = chave;
+    foto.src = fotos[0];
+    box.innerHTML = fotos.map(function (f, i) {
+      return '<button type="button" data-foto="' + f.replace(/"/g, "&quot;") + '" aria-label="Foto ' + (i + 1) + '"' + (i ? "" : ' aria-current="true"') + '><img src="' + f.replace(/"/g, "&quot;") + '" alt="" loading="lazy"></button>';
+    }).join("");
+    box.hidden = fotos.length < 2;
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest(".produto-miniaturas button");
+    if (!b) return;
+    var f = document.getElementById("produto-foto"); if (f) f.src = b.dataset.foto; marcarMiniatura(b.dataset.foto);
   });
 })();

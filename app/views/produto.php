@@ -8,17 +8,24 @@ $variantes = $p['variantes'];
 $comConteudo = array_values(array_filter($variantes, fn($v) => !empty($v['conteudo'])));
 usort($comConteudo, fn($a, $b) => (int)(($b['disponivel'] ?? true) !== false) - (int)(($a['disponivel'] ?? true) !== false));
 $principal = $comConteudo[0]['conteudo'] ?? null;
-$fotos = []; $videos = []; $manuais = [];
+$fotos = []; $videos = []; $manuais = []; $abas = []; $avaliacoes = ''; $nota = null;
 foreach ($comConteudo as $v) {
     foreach ($v['conteudo']['imagens'] ?? [] as $f) $fotos[$f] = true;
+    foreach ($v['conteudo']['abas'] ?? [] as $ab) $abas[$ab['titulo']] ??= $ab;
+    if ($avaliacoes === '' && !empty($v['conteudo']['avaliacoes'])) { $avaliacoes = $v['conteudo']['avaliacoes']; $nota = $v['conteudo']['nota'] ?? null; }
     foreach ($v['conteudo']['videos'] ?? [] as $vd) $videos[$vd['provedor'] . ':' . $vd['id']] = $vd;
     foreach ($v['conteudo']['manuais'] ?? [] as $mn) $manuais[$mn['url']] = $mn;
 }
 $fotos = array_keys($fotos) ?: [$p['imagem']];
+// Fotos que aparecem ao abrir a página: as da 1ª versão, na 1ª cor (cada cor tem a sua galeria na loja)
+$v0 = $variantes[0] ?? [];
+$cor0 = cores_variante($v0)[0]['cor'] ?? null;
+$fotosIniciais = ($cor0 && !empty($v0['conteudo']['fotosCor'][$cor0])) ? $v0['conteudo']['fotosCor'][$cor0] : (!empty($v0['conteudo']['imagens']) ? $v0['conteudo']['imagens'] : $fotos);
 $descricaoLoja = '';
 foreach ($comConteudo as $v) if (!empty($v['conteudo']['descricao'])) { $descricaoLoja = $v['conteudo']['descricao']; break; }
 $dadosJs = array_map(fn($v) => [
     'nome' => $v['nome'], 'preco' => $v['preco'], 'disponivel' => $v['disponivel'] ?? true, 'imagem' => $v['conteudo']['imagens'][0] ?? $v['imagem'] ?? $fotos[0],
+    'fotos' => $v['conteudo']['imagens'] ?? [], 'fotosCor' => (object)($v['conteudo']['fotosCor'] ?? []),
     'url' => $cat['loja'] . $v['url'], 'cores' => cores_variante($v), 'temCores' => !empty($v['cores']), 'idProd' => $v['idProd'] ?? null,
     'agua' => $v['agua'] ?? null, 'litros' => $v['litros'] ?? null,
 ], $variantes);
@@ -26,12 +33,10 @@ $dadosJs = array_map(fn($v) => [
 <section class="secao">
   <div class="container produto">
     <div class="produto-galeria">
-      <img id="produto-foto" src="<?= e($fotos[0]) ?>" alt="<?= e($p['nome']) ?>">
-      <?php if (count($fotos) > 1): ?>
-        <div class="produto-miniaturas" aria-label="Fotos do produto">
-          <?php foreach ($fotos as $i => $f): ?><button type="button" data-foto="<?= e($f) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?> aria-label="Foto <?= $i + 1 ?>"><img src="<?= e($f) ?>" alt="" loading="lazy"></button><?php endforeach; ?>
-        </div>
-      <?php endif; ?>
+      <img id="produto-foto" src="<?= e($fotosIniciais[0]) ?>" alt="<?= e($p['nome']) ?>">
+      <div class="produto-miniaturas" aria-label="Fotos do produto"<?= count($fotosIniciais) > 1 ? '' : ' hidden' ?>>
+        <?php foreach ($fotosIniciais as $i => $f): ?><button type="button" data-foto="<?= e($f) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?> aria-label="Foto <?= $i + 1 ?>"><img src="<?= e($f) ?>" alt="" loading="lazy"></button><?php endforeach; ?>
+      </div>
     </div>
     <div class="produto-info">
       <p class="sobretitulo"><?= e($catNome) ?><?= !empty($p['linha']) ? ' · Linha ' . e($p['linha']) : '' ?></p>
@@ -77,11 +82,20 @@ $dadosJs = array_map(fn($v) => [
   </div>
 </section>
 
-<?php if ($descricaoLoja !== '' || $videos || $manuais): ?>
+<?php if ($descricaoLoja !== '' || $videos || $manuais || $abas || $avaliacoes !== ''): ?>
 <section class="secao secao-clara" id="sobre-produto">
   <div class="container produto-detalhes">
     <?php if ($descricaoLoja !== ''): ?>
-      <div class="produto-descricao artigo-corpo"><h2>Sobre o <?= e($p['nome']) ?></h2><?= renderizar_conteudo(sanitizar_html($descricaoLoja)) ?></div>
+      <div class="produto-descricao artigo-corpo"><h2>Sobre o <?= e($p['nome']) ?></h2><?= renderizar_conteudo(sanitizar_html($descricaoLoja)) ?>
+        <?php foreach ($abas as $ab): ?><h2><?= e($ab['titulo']) ?></h2><?= renderizar_conteudo(sanitizar_html($ab['html'])) ?><?php endforeach; ?>
+        <?php if ($avaliacoes !== ''): ?>
+          <h2 id="avaliacoes">Avaliações de clientes<?php if ($nota): ?> <small class="produto-nota"><?= str_repeat('★', (int)round($nota['media'])) . str_repeat('☆', 5 - (int)round($nota['media'])) ?> <?= number_format($nota['media'], 1, ',', '') ?> (<?= (int)$nota['quantidade'] ?>)</small><?php endif; ?></h2>
+          <?= sanitizar_html($avaliacoes) ?>
+        <?php endif; ?>
+      </div>
+    <?php elseif ($abas || $avaliacoes !== ''): ?>
+      <div class="produto-descricao artigo-corpo"><?php foreach ($abas as $ab): ?><h2><?= e($ab['titulo']) ?></h2><?= renderizar_conteudo(sanitizar_html($ab['html'])) ?><?php endforeach; ?>
+        <?php if ($avaliacoes !== ''): ?><h2 id="avaliacoes">Avaliações de clientes</h2><?= sanitizar_html($avaliacoes) ?><?php endif; ?></div>
     <?php endif; ?>
     <?php if ($videos || $manuais): ?>
       <aside class="produto-extras">

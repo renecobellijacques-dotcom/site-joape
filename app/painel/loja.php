@@ -124,15 +124,18 @@ $statusVer = ['concluida' => 'Concluída', 'andamento' => 'Em andamento', 'cance
               <?php if ($podeAplicar): ?><td class="col-check"><input type="checkbox" name="ids[]" value="<?= (int)$m['id'] ?>" aria-label="Selecionar"></td><?php endif; ?>
               <td><span class="selo <?= $info ? 'selo-rascunho' : 'selo-revisao' ?>"><?= e(LOJA_TIPOS[$m['tipo']] ?? $m['tipo']) ?></span>
                   <?= e($m['titulo']) ?><?php if ($info): ?><small class="nota">Só informa — ao aprovar, fica marcada como vista.</small><?php endif; ?></td>
-              <?php if ($m['tipo'] === 'conteudo'): $sens = termos_sensiveis_em((string)$depois['descricao']); ?>
+              <?php if ($m['tipo'] === 'conteudo'): $sens = termos_sensiveis_em((string)$depois['descricao'] . ' ' . implode(' ', array_column($depois['abas'] ?? [], 'html'))); ?>
                 <td colspan="2" class="loja-conteudo">
                   <ul class="loja-resumo"><?php foreach (loja_resumo_conteudo($antes, $depois) as $linha): ?><li><?= e($linha) ?></li><?php endforeach; ?></ul>
                   <?php if ($sens): ?><p class="loja-alerta">⚠ A descrição da loja cita termos de saúde/eficiência que pedem conferência: <strong><?= e(implode(', ', $sens)) ?></strong>.</p><?php endif; ?>
                   <details><summary>Ver o que vai para o site</summary>
-                    <?php if ($depois['imagens']): ?><div class="loja-fotos"><?php foreach ($depois['imagens'] as $img): ?><a href="<?= e($img) ?>" target="_blank" rel="noopener"><img src="<?= e($img) ?>" alt="" loading="lazy" width="56" height="56"></a><?php endforeach; ?></div><?php endif; ?>
+                    <?php if ($depois['imagens']): ?><p class="nota">Galeria principal</p><div class="loja-fotos"><?php foreach ($depois['imagens'] as $img): ?><a href="<?= e($img) ?>" target="_blank" rel="noopener"><img src="<?= e($img) ?>" alt="" loading="lazy" width="56" height="56"></a><?php endforeach; ?></div><?php endif; ?>
+                    <?php foreach ($depois['fotosCor'] ?? [] as $corNome => $imgs): ?><p class="nota">Cor <?= e($corNome) ?></p><div class="loja-fotos"><?php foreach ($imgs as $img): ?><a href="<?= e($img) ?>" target="_blank" rel="noopener"><img src="<?= e($img) ?>" alt="" loading="lazy" width="56" height="56"></a><?php endforeach; ?></div><?php endforeach; ?>
                     <?php if ($depois['videos']): ?><div class="loja-fotos"><?php foreach ($depois['videos'] as $vd): ?><a href="<?= e(loja_link_video($vd)) ?>" target="_blank" rel="noopener" class="loja-video" title="Abrir o vídeo"><?php if ($mv = loja_miniatura_video($vd)): ?><img src="<?= e($mv) ?>" alt="" loading="lazy" width="100" height="56"><?php endif; ?><span>▶</span></a><?php endforeach; ?></div><?php endif; ?>
                     <?php if ($depois['manuais']): ?><p><?php foreach ($depois['manuais'] as $mn): ?><a href="<?= e($mn['url']) ?>" target="_blank" rel="noopener">📄 <?= e($mn['titulo']) ?></a> <?php endforeach; ?></p><?php endif; ?>
                     <?php if ($depois['descricao'] !== ''): ?><div class="loja-descricao"><?= renderizar_conteudo(sanitizar_html($depois['descricao'])) ?></div><?php endif; ?>
+                    <?php foreach ($depois['abas'] ?? [] as $aba): ?><div class="loja-descricao"><h4><?= e($aba['titulo']) ?></h4><?= sanitizar_html($aba['html']) ?></div><?php endforeach; ?>
+                    <?php if (!empty($depois['avaliacoes'])): ?><div class="loja-descricao"><h4>Avaliações</h4><?= sanitizar_html($depois['avaliacoes']) ?></div><?php endif; ?>
                   </details></td>
               <?php elseif ($m['tipo'] === 'imagens'): ?>
                 <td><?= e(loja_valor_legivel('imagens', $antes)) ?></td>

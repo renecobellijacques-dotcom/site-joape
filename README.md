@@ -119,7 +119,7 @@ O botão **Verificar a loja agora** lê as páginas públicas de lojajoape.com.b
 - **Produtos novos** na loja → podem entrar como produto novo do catálogo ou como versão de um produto existente (ex.: novo pedestal de um climatizador, que passa a aparecer também na calculadora).
 - **Preço, disponibilidade, cores** (código da variação, preço e se está esgotada) e **endereço** de cada produto.
 - **Ficha técnica** dos climatizadores (alcance, vazão, área, ruído, potência) — usada pela calculadora.
-- **Descrição, todas as fotos, vídeos e manuais** de cada produto → ao aprovar, aparecem na página do produto no site (galeria, “Sobre o produto”, vídeo e manual em PDF). Descrições com termos de saúde ou eficiência aparecem com um alerta para conferência. Depois de aprovar fotos novas, rode **Importar › Copiar imagens** para guardar uma cópia delas neste servidor.
+- **Descrição, todas as fotos (inclusive a galeria de cada cor), vídeos, manuais, outras abas com texto e avaliações de clientes** de cada produto → ao aprovar, aparecem na página do produto no site (galeria que troca com a cor escolhida, “Sobre o produto”, vídeo, manual em PDF e avaliações). Descrições com termos de saúde ou eficiência aparecem com um alerta para conferência. Depois de aprovar fotos novas, rode **Importar › Copiar imagens** para guardar uma cópia delas neste servidor.
 - **Produto que saiu da loja** → ao aprovar, fica “indisponível” no site (não é apagado).
 - **Páginas como garantia e trocas** → só informam, para a equipe conferir se o site precisa da mesma alteração.
 
